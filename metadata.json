@@ -1,0 +1,6 @@
+{
+  "name": "LernWeg",
+  "description": "Barrierefreie Lern- und Alltagsbegleitungs-App mit 40 Lerneinheiten in Leichter Sprache, Sprachausgabe, individuellem Lernsystem sowie Eltern- und Betreuerbereich.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

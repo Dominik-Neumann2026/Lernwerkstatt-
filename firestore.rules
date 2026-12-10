@@ -1,0 +1,359 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringList(listVal, maxSize) {
+      return listVal is list &&
+             listVal.size() <= maxSize &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'learnerName', 'totalStars', 'completedSessions', 'caregiverPin',
+               'largeButtons', 'simpleNavigation', 'simplifiedLanguage', 'ttsEnabled', 'autoRead',
+               'speechRate', 'selectedVoice', 'pictureSupport', 'highContrast', 'reducedMotion',
+               'fontScale', 'alternativeInput', 'unlockedDomains', 'earnedBadges',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'learnerName', 'totalStars', 'completedSessions', 'caregiverPin',
+               'largeButtons', 'simpleNavigation', 'simplifiedLanguage', 'ttsEnabled', 'autoRead',
+               'speechRate', 'selectedVoice', 'pictureSupport', 'highContrast', 'reducedMotion',
+               'fontScale', 'alternativeInput', 'unlockedDomains', 'earnedBadges',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.learnerName is string && data.learnerName.size() >= 1 && data.learnerName.size() <= 60 &&
+             data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 100000 &&
+             data.completedSessions is int && data.completedSessions >= 0 && data.completedSessions <= 100000 &&
+             data.caregiverPin is string && data.caregiverPin.size() >= 4 && data.caregiverPin.size() <= 8 && data.caregiverPin.matches('^[0-9]+$') &&
+             data.largeButtons is bool &&
+             data.simpleNavigation is bool &&
+             data.simplifiedLanguage is bool &&
+             data.ttsEnabled is bool &&
+             data.autoRead is bool &&
+             data.speechRate is number && data.speechRate >= 0.5 && data.speechRate <= 1.6 &&
+             data.selectedVoice is string && data.selectedVoice.size() <= 120 &&
+             data.pictureSupport is bool &&
+             data.highContrast is bool &&
+             data.reducedMotion is bool &&
+             data.fontScale is number && data.fontScale >= 0.9 && data.fontScale <= 1.6 &&
+             data.alternativeInput is bool &&
+             isValidStringList(data.unlockedDomains, 16) &&
+             isValidStringList(data.earnedBadges, 50) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUnitProgress(data, userId, unitId) {
+      return data.keys().hasAll([
+               'userId', 'unitId', 'masteredTaskIds', 'reviewTaskIds',
+               'practiceCount', 'correctCount', 'starsEarned',
+               'everydayMissionDone', 'simplifiedActive', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'unitId', 'masteredTaskIds', 'reviewTaskIds',
+               'practiceCount', 'correctCount', 'starsEarned',
+               'everydayMissionDone', 'simplifiedActive', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.unitId is string && data.unitId == unitId && data.unitId.size() >= 1 && data.unitId.size() <= 60 &&
+             isValidStringList(data.masteredTaskIds, 50) &&
+             isValidStringList(data.reviewTaskIds, 50) &&
+             data.practiceCount is int && data.practiceCount >= 0 && data.practiceCount <= 100000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 100000 &&
+             data.starsEarned is int && data.starsEarned >= 0 && data.starsEarned <= 1000 &&
+             data.everydayMissionDone is bool &&
+             data.simplifiedActive is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLearningGoal(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'title', 'description', 'domainId', 'targetUnitId',
+               'targetSessions', 'completedSessions', 'achieved', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'description', 'domainId', 'targetUnitId',
+               'targetSessions', 'completedSessions', 'achieved', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 400 &&
+             data.domainId is string && data.domainId.size() >= 1 && data.domainId.size() <= 50 &&
+             data.targetUnitId is string && data.targetUnitId.size() <= 60 &&
+             data.targetSessions is int && data.targetSessions >= 1 && data.targetSessions <= 100 &&
+             data.completedSessions is int && data.completedSessions >= 0 && data.completedSessions <= 100 &&
+             data.achieved is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDevelopmentNote(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'title', 'observation', 'domainId',
+               'supportLevel', 'strengthHighlight', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'observation', 'domainId',
+               'supportLevel', 'strengthHighlight', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.observation is string && data.observation.size() >= 1 && data.observation.size() <= 2000 &&
+             data.domainId is string && data.domainId.size() >= 1 && data.domainId.size() <= 50 &&
+             data.supportLevel in ['SELBSTAENDIG', 'MIT_IMPULS', 'MIT_BEGLEITUNG'] &&
+             data.strengthHighlight is string && data.strengthHighlight.size() <= 400 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommCard(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'label', 'spokenText', 'category', 'iconKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'label', 'spokenText', 'category', 'iconKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 60 &&
+             data.spokenText is string && data.spokenText.size() >= 1 && data.spokenText.size() <= 240 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoutine(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'title', 'timeOfDay', 'steps', 'completedCount', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'timeOfDay', 'steps', 'completedCount', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.timeOfDay is string && data.timeOfDay.size() >= 1 && data.timeOfDay.size() <= 40 &&
+             data.steps is list && data.steps.size() >= 1 && data.steps.size() <= 20 && data.steps[0] is string &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSafetyCard(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'fullName', 'addressInfo', 'contactOneName', 'contactOnePhone',
+               'contactTwoName', 'contactTwoPhone', 'medicalNote', 'supportNote',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'fullName', 'addressInfo', 'contactOneName', 'contactOnePhone',
+               'contactTwoName', 'contactTwoPhone', 'medicalNote', 'supportNote',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.fullName is string && data.fullName.size() <= 80 &&
+             data.addressInfo is string && data.addressInfo.size() <= 200 &&
+             data.contactOneName is string && data.contactOneName.size() <= 80 &&
+             data.contactOnePhone is string && data.contactOnePhone.size() <= 40 &&
+             data.contactTwoName is string && data.contactTwoName.size() <= 80 &&
+             data.contactTwoPhone is string && data.contactTwoPhone.size() <= 40 &&
+             data.medicalNote is string && data.medicalNote.size() <= 500 &&
+             data.supportNote is string && data.supportNote.size() <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'learnerName', 'totalStars', 'completedSessions', 'caregiverPin',
+                         'largeButtons', 'simpleNavigation', 'simplifiedLanguage', 'ttsEnabled',
+                         'autoRead', 'speechRate', 'selectedVoice', 'pictureSupport',
+                         'highContrast', 'reducedMotion', 'fontScale', 'alternativeInput',
+                         'unlockedDomains', 'earnedBadges', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Subcollection 1: Adaptive Unit Progress
+      match /unitProgress/{unitId} {
+        allow get: if isOwner(userId) && isValidId(unitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(unitId) &&
+                         isValidUnitProgress(incoming(), userId, unitId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(unitId) &&
+                         isValidUnitProgress(incoming(), userId, unitId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().unitId == existing().unitId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'masteredTaskIds', 'reviewTaskIds', 'practiceCount', 'correctCount',
+                           'starsEarned', 'everydayMissionDone', 'simplifiedActive', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(unitId);
+      }
+
+      // Subcollection 2: Personal Learning Goals
+      match /learningGoals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidLearningGoal(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidLearningGoal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'description', 'domainId', 'targetUnitId',
+                           'targetSessions', 'completedSessions', 'achieved', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      // Subcollection 3: Caregiver Developmental Documentation Notes
+      match /developmentNotes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidDevelopmentNote(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidDevelopmentNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'observation', 'domainId',
+                           'supportLevel', 'strengthHighlight', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      // Subcollection 4: Custom AAC Communication Cards
+      match /commCards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidCommCard(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidCommCard(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'label', 'spokenText', 'category', 'iconKey', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      // Subcollection 5: Guided Everyday Routines
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         isValidRoutine(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         isValidRoutine(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'timeOfDay', 'steps', 'completedCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(routineId);
+      }
+
+      // Subcollection 6: Personal Safety & Emergency Card
+      match /safetyCards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidSafetyCard(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidSafetyCard(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'addressInfo', 'contactOneName', 'contactOnePhone',
+                           'contactTwoName', 'contactTwoPhone', 'medicalNote', 'supportNote', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+    }
+  }
+}

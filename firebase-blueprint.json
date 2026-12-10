@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile, accessibility preferences, unlocked domains, reward summary, and caregiver PIN.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID matching path userId" },
+        "learnerName": { "type": "string", "description": "Friendly display name of the learner" },
+        "totalStars": { "type": "integer", "description": "Accumulated motivation stars earned across sessions" },
+        "completedSessions": { "type": "integer", "description": "Number of completed learning sessions" },
+        "caregiverPin": { "type": "string", "description": "4-to-8 digit PIN protecting the caregiver area" },
+        "largeButtons": { "type": "boolean", "description": "Enables extra-large touch targets across the app" },
+        "simpleNavigation": { "type": "boolean", "description": "Reduces screen density and simplifies navigation" },
+        "simplifiedLanguage": { "type": "boolean", "description": "Enables extra-short Leichte Sprache mode and proactive hints" },
+        "ttsEnabled": { "type": "boolean", "description": "Enables Text-to-Speech read-aloud controls" },
+        "autoRead": { "type": "boolean", "description": "Automatically reads explanations and tasks aloud" },
+        "speechRate": { "type": "number", "description": "TTS reading speed multiplier between 0.5 and 1.6" },
+        "selectedVoice": { "type": "string", "description": "Selected German TTS voice identifier" },
+        "pictureSupport": { "type": "boolean", "description": "Shows visual diagrams and symbol cues on cards" },
+        "highContrast": { "type": "boolean", "description": "Activates WCAG AAA high-contrast color scheme" },
+        "reducedMotion": { "type": "boolean", "description": "Disables non-essential animations and spring motion" },
+        "fontScale": { "type": "number", "description": "Typography scale factor between 0.9 and 1.6" },
+        "alternativeInput": { "type": "boolean", "description": "Enables single-switch scanning and numbered quick-select controls" },
+        "unlockedDomains": { "type": "array", "description": "List of domain IDs enabled for the learner" },
+        "earnedBadges": { "type": "array", "description": "List of motivation badge IDs earned by the learner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "learnerName",
+        "totalStars",
+        "completedSessions",
+        "caregiverPin",
+        "largeButtons",
+        "simpleNavigation",
+        "simplifiedLanguage",
+        "ttsEnabled",
+        "autoRead",
+        "speechRate",
+        "selectedVoice",
+        "pictureSupport",
+        "highContrast",
+        "reducedMotion",
+        "fontScale",
+        "alternativeInput",
+        "unlockedDomains",
+        "earnedBadges",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UnitProgress": {
+      "title": "UnitProgress",
+      "description": "Adaptive learning progress, mastered tasks, and review queue for a single learning unit.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID" },
+        "unitId": { "type": "string", "description": "Unique learning unit identifier" },
+        "masteredTaskIds": { "type": "array", "description": "Task IDs mastered by the learner in this unit" },
+        "reviewTaskIds": { "type": "array", "description": "Task IDs flagged for gentle spaced repetition" },
+        "practiceCount": { "type": "integer", "description": "Total task attempts completed in this unit" },
+        "correctCount": { "type": "integer", "description": "Total correct answers in this unit" },
+        "starsEarned": { "type": "integer", "description": "Motivation stars earned in this unit" },
+        "everydayMissionDone": { "type": "boolean", "description": "Whether the real-life everyday application mission was completed" },
+        "simplifiedActive": { "type": "boolean", "description": "Adaptive flag activating extra hints for this unit" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "unitId",
+        "masteredTaskIds",
+        "reviewTaskIds",
+        "practiceCount",
+        "correctCount",
+        "starsEarned",
+        "everydayMissionDone",
+        "simplifiedActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningGoal": {
+      "title": "LearningGoal",
+      "description": "Personal learning goal set in the caregiver area or by the learner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID" },
+        "title": { "type": "string", "description": "Short goal title in clear language" },
+        "description": { "type": "string", "description": "Supportive description or everyday context" },
+        "domainId": { "type": "string", "description": "Associated curriculum domain ID" },
+        "targetUnitId": { "type": "string", "description": "Optional specific unit ID" },
+        "targetSessions": { "type": "integer", "description": "Target number of practice steps" },
+        "completedSessions": { "type": "integer", "description": "Current completed practice steps" },
+        "achieved": { "type": "boolean", "description": "Whether the learning goal has been reached" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "domainId",
+        "targetUnitId",
+        "targetSessions",
+        "completedSessions",
+        "achieved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DevelopmentNote": {
+      "title": "DevelopmentNote",
+      "description": "Developmental documentation entry recorded by parents or caregivers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID" },
+        "title": { "type": "string", "description": "Observation heading" },
+        "observation": { "type": "string", "description": "Detailed developmental observation" },
+        "domainId": { "type": "string", "description": "Related learning domain ID" },
+        "supportLevel": {
+          "type": "string",
+          "enum": ["SELBSTAENDIG", "MIT_IMPULS", "MIT_BEGLEITUNG"],
+          "description": "Observed independence level"
+        },
+        "strengthHighlight": { "type": "string", "description": "Strengths and positive progress noted" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "observation",
+        "domainId",
+        "supportLevel",
+        "strengthHighlight",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommCard": {
+      "title": "CommCard",
+      "description": "Custom AAC communication card created by learner or caregiver.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "spokenText": { "type": "string" },
+        "category": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "spokenText", "category", "iconKey", "createdAt", "updatedAt"]
+    },
+    "EverydayRoutine": {
+      "title": "EverydayRoutine",
+      "description": "Guided step-by-step everyday routine checklist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "timeOfDay": { "type": "string" },
+        "steps": { "type": "array" },
+        "completedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "timeOfDay", "steps", "completedCount", "createdAt", "updatedAt"]
+    },
+    "SafetyCard": {
+      "title": "SafetyCard",
+      "description": "Personal emergency, medical, and support card.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "addressInfo": { "type": "string" },
+        "contactOneName": { "type": "string" },
+        "contactOnePhone": { "type": "string" },
+        "contactTwoName": { "type": "string" },
+        "contactTwoPhone": { "type": "string" },
+        "medicalNote": { "type": "string" },
+        "supportNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "fullName", "addressInfo", "contactOneName", "contactOnePhone",
+        "contactTwoName", "contactTwoPhone", "medicalNote", "supportNote", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, accessibility settings, unlocked domains, and motivation state."
+    },
+    "/users/{userId}/unitProgress/{unitId}": {
+      "schema": { "$ref": "#/entities/UnitProgress" },
+      "description": "Adaptive mastery progress per learning unit."
+    },
+    "/users/{userId}/learningGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/LearningGoal" },
+      "description": "Individual learning goals set by parents, caregivers, or learners."
+    },
+    "/users/{userId}/developmentNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/DevelopmentNote" },
+      "description": "Developmental progress documentation notes for parents and caregivers."
+    },
+    "/users/{userId}/commCards/{cardId}": {
+      "schema": { "$ref": "#/entities/CommCard" },
+      "description": "Custom AAC communication board cards."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/EverydayRoutine" },
+      "description": "Personalized step-by-step daily routines."
+    },
+    "/users/{userId}/safetyCards/{cardId}": {
+      "schema": { "$ref": "#/entities/SafetyCard" },
+      "description": "Personal emergency and support card."
+    }
+  }
+}
